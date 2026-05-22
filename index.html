@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚔️ Clash Royale</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Black', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #f8f9fa;
+            margin: 8px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            padding: 12px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+            border-color: #ffd700;
+        }
+
+        .card.selected {
+            border-color: #00ff00;
+            box-shadow: 0 0 20px #00ff00;
+        }
+
+        .card h3 {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .card-info {
+            font-size: 0.75em;
+            line-height: 1.3;
+        }
+
+        .rarity-common { background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%); }
+        .rarity-rare { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); }
+        .rarity-epic { background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); }
+        .rarity-legendary { background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); }
+
+        .battle-arena {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            grid-column: 1 / -1;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .battle-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .player-battle {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .player-battle h3 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .health-bar {
+            background: rgba(0, 0, 0, 0.3);
+            height: 30px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .elixir-bar {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .elixir-unit {
+            flex: 1;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .elixir-unit.filled {
+            background: #3498db;
+            box-shadow: 0 0 10px #3498db;
+        }
+
+        .battle-deck {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .deck-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .deck-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #ffd700;
+        }
+
+        .deck-card h4 {
+            font-size: 0.85em;
+            margin-bottom: 5px;
+        }
+
+        .elixir-cost {
+            background: #3498db;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .shop-item {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 10px;
+            padding: 12px;
+            color: white;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .shop-item:hover {
+            transform: scale(1.05);
+        }
+
+        .price {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .info-box {
+            background: #ecf0f1;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 0.95em;
+        }
+
+        .battle-log {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            height: 150px;
+            overflow-y: auto;
+            margin-top: 15px;
+            font-size: 0.9em;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px;
+            border-radius: 3px;
+        }
+
+        .log-damage {
+            background: rgba(231, 76, 60, 0.3);
+            color: #e74c3c;
+        }
+
+        .log-heal {
+            background: rgba(46, 204, 113, 0.3);
+            color: #2ecc71;
+        }
+
+        .log-info {
+            background: rgba(52, 152, 219, 0.3);
+            color: #3498db;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: transparent;
+            color: #667eea;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: white;
+            background: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚔️ CLASH ROYALE</h1>
+            <p>Batalla épica de cartas mágicas - Juega ahora</p>
+        </header>
+
+        <!-- MODAL INICIO -->
+        <div class="modal show" id="startModal">
+            <div class="modal-content">
+                <h2>Bienvenido a Clash Royale</h2>
+                <p style="margin-bottom: 20px; font-size: 1.1em;">Ingresa tu nombre para comenzar</p>
+                <input type="text" id="playerNameInput" placeholder="Tu nombre de jugador" autofocus>
+                <button onclick="startGame()">Comenzar Juego</button>
+            </div>
+        </div>
+
+        <!-- INTERFAZ PRINCIPAL -->
+        <div class="main-grid" id="mainInterface" style="display: none;">
+            <!-- PANEL IZQUIERDO: STATS -->
+            <div class="panel">
+                <h2>👤 Mi Perfil</h2>
+                <div class="stat-row">
+                    <span class="stat-label">Nombre:</span>
+                    <span class="stat-value" id="playerName">-</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Nivel:</span>
+                    <span class="stat-value" id="playerLevel">1</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Trofeos:</span>
+                    <span class="stat-value" id="playerTrophies">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">💎 Gemas:</span>
+                    <span class="stat-value" id="playerGems">500</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">🪙 Oro:</span>
+                    <span class="stat-value" id="playerGold">1000</span>
+                </div>
+
+                <h2 style="margin-top: 20px;">🎴 Mi Deck</h2>
+                <div id="deckDisplay"></div>
+
+                <h2 style="margin-top: 20px;">🏪 Tienda Rápida</h2>
+                <div class="shop-grid" id="quickShop"></div>
+            </div>
+
+            <!-- PANEL CENTRAL: BATALLA -->
+            <div class="battle-arena">
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('battle')">⚔️ Batalla</button>
+                    <button class="tab-btn" onclick="switchTab('cards')">🎴 Cartas</button>
+                    <button class="tab-btn" onclick="switchTab('inventory')">🎒 Inventario</button>
+                </div>
+
+                <!-- TAB: BATALLA -->
+                <div class="tab-content active" id="battleTab">
+                    <div class="battle-header">
+                        <div class="player-battle">
+                            <h3>🧙 TÚ</h3>
+                            <div class="health-bar">
+                                <div class="health-fill" id="player1Health" style="width: 100%;">20/20</div>
+                            </div>
+                            <div class="elixir-bar" id="player1Elixir"></div>
+                            <p style="margin-top: 10px; font-size: 0.9em;">Elixir: <span id="player1ElixirValue">10/10</span></p>
+                        </div>
+                        <div class="player-battle">
+                            <h3>👹 OPONENTE</h3>
+                            <div class="health-bar">
+                                <div class="health-fill" id="player2Health" style="width: 100%;">20/20</div>
+                            </div>
+                            <div class="elixir-bar" id="player2Elixir"></div>
+                            <p style="margin-top: 10px; font-size: 0.9em;">Elixir: <span id="player2ElixirValue">10/10</span></p>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 20px; text-align: center;">Selecciona una carta para atacar</h3>
+                    <div class="battle-deck" id="battleDeck"></div>
+
+                    <div class="battle-log" id="battleLog"></div>
+
+                    <div class="buttons" style="margin-top: 15px;">
+                        <button onclick="startNewBattle()">Iniciar Nueva Batalla</button>
+                        <button onclick="endTurn()">Terminar Turno</button>
+                        <button onclick="resetBattle()">Reiniciar</button>
+                    </div>
+                </div>
+
+                <!-- TAB: CARTAS -->
+                <div class="tab-content" id="cardsTab">
+                    <h3>🌬️ Cartas Aéreas</h3>
+                    <div class="card-grid" id="aerialCardsDisplay"></div>
+
+                    <h3 style="margin-top: 20px;">🛡️ Cartas Terrestres</h3>
+                    <div class="card-grid" id="terrestrialCardsDisplay"></div>
+
+                    <h3 style="margin-top: 20px;">✨ Hechizos</h3>
+                    <div class="card-grid" id="spellCardsDisplay"></div>
+                </div>
+
+                <!-- TAB: INVENTARIO -->
+                <div class="tab-content" id="inventoryTab">
+                    <h3>Mis Cartas Desbloqueadas</h3>
+                    <div class="card-grid" id="playerCardsDisplay"></div>
+                    <div class="info-box" id="noCardsMessage" style="display: none;">
+                        Aún no tienes cartas. ¡Compra en la tienda!
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL DERECHO: TIENDA -->
+            <div class="panel">
+                <h2>🏪 Tienda Completa</h2>
+                <div class="info-box">
+                    💎 Gemas: <strong id="gemsShop">500</strong><br>
+                    🪙 Oro: <strong id="goldShop">1000</strong>
+                </div>
+
+                <h3 style="color: #667eea; margin-top: 15px;">Paquetes de Cartas</h3>
+                <div class="shop-grid" id="cardPacksShop"></div>
+
+                <h3 style="color: #667eea; margin-top: 15px;">Recursos</h3>
+                <div class="shop-grid" id="resourcesShop"></div>
+
+                <h3 style="color: #667eea; margin-top: 15px;">Evoluciones</h3>
+                <div class="shop-grid" id="evolutionShop"></div>
+
+                <div class="buttons" style="margin-top: 20px;">
+                    <button onclick="addTestGems()">+ 200 Gemas (TEST)</button>
+                    <button onclick="addTestGold()">+ 500 Oro (TEST)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATOS DEL JUEGO =====
+        const CARDS = {
+            aerial: [
+                { id: 'dragon', name: '🐉 Dragón', damage: 8, health: 8, cost: 6, rarity: 'legendary', type: 'aerial' },
+                { id: 'banshee', name: '👻 Banshee', damage: 6, health: 5, cost: 4, rarity: 'epic', type: 'aerial' },
+                { id: 'firebird', name: '🔥 Pájaro Fuego', damage: 7, health: 4, cost: 5, rarity: 'epic', type: 'aerial' },
+                { id: 'bee', name: '🐝 Abeja Gigante', damage: 3, health: 3, cost: 2, rarity: 'common', type: 'aerial' },
+            ],
+            terrestrial: [
+                { id: 'knight', name: '🗡️ Caballero', damage: 6, health: 7, cost: 4, rarity: 'rare', type: 'terrestrial' },
+                { id: 'giant', name: '❄️ Gigante Hielo', damage: 5, health: 10, cost: 5, rarity: 'epic', type: 'terrestrial' },
+                { id: 'skeleton', name: '💀 Esqueleto', damage: 4, health: 3, cost: 2, rarity: 'common', type: 'terrestrial' },
+                { id: 'goblin', name: '👺 Goblin', damage: 5, health: 4, cost: 3, rarity: 'rare', type: 'terrestrial' },
+            ],
+            spell: [
+                { id: 'fireball', name: '🔥 Bola de Fuego', damage: 10, cost: 4, rarity: 'epic', type: 'spell' },
+                { id: 'freeze', name: '❄️ Congelamiento', damage: 0, cost: 3, rarity: 'rare', type: 'spell' },
+                { id: 'heal', name: '💚 Curación', damage: 0, cost: 3, rarity: 'rare', type: 'spell' },
+                { id: 'earthquake', name: '⚡ Terremoto', damage: 6, cost: 5, rarity: 'epic', type: 'spell' },
+            ]
+        };
+
+        let gameState = {
+            player: {
+                name: '',
+                level: 1,
+                trophies: 0,
+                gems: 500,
+                gold: 1000,
+                cards: [],
+                deck: [],
+                health: 20,
+                elixir: 10,
+                maxElixir: 10
+            },
+            opponent: {
+                health: 20,
+                elixir: 10,
+                maxElixir: 10,
+                deck: []
+            },
+            battleActive: false,
+            currentTurn: 'player'
+        };
+
+        // ===== FUNCIONES DE INICIALIZACIÓN =====
+        function startGame() {
+            const name = document.getElementById('playerNameInput').value.trim();
+            if (!name) {
+                alert('Por favor ingresa tu nombre');
+                return;
+            }
+
+            gameState.player.name = name;
+            
+            // Agregar cartas iniciales
+            gameState.player.cards = [
+                { ...CARDS.terrestrial[2], level: 1 }, // Esqueleto
+                { ...CARDS.terrestrial[3], level: 1 }, // Goblin
+                { ...CARDS.aerial[3], level: 1 },      // Abeja
+                { ...CARDS.spell[1], level: 1 }        // Congelamiento
+            ];
+
+            gameState.player.deck = [...gameState.player.cards];
+            gameState.opponent.deck = generateOpponentDeck();
+
+            document.getElementById('startModal').classList.remove('show');
+            document.getElementById('mainInterface').style.display = 'grid';
+
+            updateUI();
+            displayAllCards();
+            updateShop();
+        }
+
+        function generateOpponentDeck() {
+            const allCards = [...Object.values(CARDS).flat()];
+            return allCards.slice(0, 4).map(c => ({ ...c, level: 1 }));
+        }
+
+        // ===== SISTEMA DE BATALLA =====
+        function startNewBattle() {
+            gameState.battleActive = true;
+            gameState.player.health = 20;
+            gameState.opponent.health = 20;
+            gameState.player.elixir = 10;
+            gameState.opponent.elixir = 10;
+            gameState.currentTurn = 'player';
+
+            clearBattleLog();
+            addBattleLog('⚔️ ¡BATALLA INICIADA!', 'info');
+            updateBattleUI();
+        }
+
+        function playCard(card) {
+            if (!gameState.battleActive) {
+                alert('¡Inicia una batalla primero!');
+                return;
+            }
+
+            if (gameState.player.elixir < card.cost) {
+                addBattleLog(`⚠️ No tienes suficiente elixir (necesitas ${card.cost})`, 'info');
+                return;
+            }
+
+            gameState.player.elixir -= card.cost;
+            
+            const damage = card.damage || 0;
+            gameState.opponent.health = Math.max(0, gameState.opponent.health - damage);
+
+            addBattleLog(`🎯 Jugaste ${card.name} - ${damage} daño`, 'damage');
+
+            if (gameState.opponent.health <= 0) {
+                winBattle();
+                return;
+            }
+
+            setTimeout(() => {
+                opponentTurn();
+            }, 1000);
+
+            updateBattleUI();
+        }
+
+        function opponentTurn() {
+            if (!gameState.battleActive || gameState.opponent.elixir < 2) {
+                gameState.currentTurn = 'player';
+                gameState.player.elixir = Math.min(gameState.player.elixir + 1, gameState.player.maxElixir);
+                addBattleLog('🔄 Turno del jugador', 'info');
+                updateBattleUI();
+                return;
+            }
+
+            const validCards = gameState.opponent.deck.filter(c => c.cost <= gameState.opponent.elixir);
+            if (validCards.length === 0) {
+                gameState.currentTurn = 'player';
+                gameState.player.elixir = Math.min(gameState.player.elixir + 1, gameState.player.maxElixir);
+                updateBattleUI();
+                return;
+            }
+
+            const card = validCards[Math.floor(Math.random() * validCards.length)];
+            gameState.opponent.elixir -= card.cost;
+
+            const damage = card.damage || 0;
+            gameState.player.health = Math.max(0, gameState.player.health - damage);
+
+            addBattleLog(`👹 Oponente juega ${card.name} - ${damage} daño`, 'damage');
+
+            if (gameState.player.health <= 0) {
+                loseBattle();
+                return;
+            }
+
+            gameState.currentTurn = 'player';
+            gameState.player.elixir = Math.min(gameState.player.elixir + 1, gameState.player.maxElixir);
+
+            updateBattleUI();
+        }
+
+        function endTurn() {
+            if (!gameState.battleActive) return;
+            opponentTurn();
+        }
+
+        function winBattle() {
+            gameState.battleActive = false;
+            gameState.player.trophies += 10;
+            gameState.player.gold += 100;
+            addBattleLog('🏆 ¡GANASTE! +10 Trofeos +100 Oro', 'heal');
+            updateUI();
+        }
+
+        function loseBattle() {
+            gameState.battleActive = false;
+            gameState.player.trophies = Math.max(0, gameState.player.trophies - 5);
+            addBattleLog('💀 PERDISTE -5 Trofeos', 'damage');
+            updateUI();
+        }
+
+        function resetBattle() {
+            gameState.battleActive = false;
+            clearBattleLog();
+            updateBattleUI();
+        }
+
+        // ===== FUNCIONES DE UI =====
+        function updateUI() {
+            document.getElementById('playerName').textContent = gameState.player.name;
+            document.getElementById('playerLevel').textContent = gameState.player.level;
+            document.getElementById('playerTrophies').textContent = gameState.player.trophies;
+            document.getElementById('playerGems').textContent = gameState.player.gems;
+            document.getElementById('playerGold').textContent = gameState.player.gold;
+            document.getElementById('gemsShop').textContent = gameState.player.gems;
+            document.getElementById('goldShop').textContent = gameState.player.gold;
+
+            updateDeckDisplay();
+            updatePlayerCardsDisplay();
+        }
+
+        function updateBattleUI() {
+            // Salud
+            const p1HealthPercent = (gameState.player.health / 20) * 100;
+            document.getElementById('player1Health').style.width = p1HealthPercent + '%';
+            document.getElementById('player1Health').textContent = `${gameState.player.health}/20`;
+
+            const p2HealthPercent = (gameState.opponent.health / 20) * 100;
+            document.getElementById('player2Health').style.width = p2HealthPercent + '%';
+            document.getElementById('player2Health').textContent = `${gameState.opponent.health}/20`;
+
+            // Elixir
+            document.getElementById('player1ElixirValue').textContent = `${Math.floor(gameState.player.elixir)}/${gameState.player.maxElixir}`;
+            document.getElementById('player2ElixirValue').textContent = `${Math.floor(gameState.opponent.elixir)}/${gameState.opponent.maxElixir}`;
+
+            updateElixirBars();
+            updateBattleDeck();
+        }
+
+        function updateElixirBars() {
+            updateElixirBar('player1Elixir', gameState.player.elixir, gameState.player.maxElixir);
+            updateElixirBar('player2Elixir', gameState.opponent.elixir, gameState.opponent.maxElixir);
+        }
+
+        function updateElixirBar(elementId, current, max) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            for (let i = 0; i < max; i++) {
+                const unit = document.createElement('div');
+                unit.className = 'elixir-unit' + (i < current ? ' filled' : '');
+                container.appendChild(unit);
+            }
+        }
+
+        function updateBattleDeck() {
+            const container = document.getElementById('battleDeck');
+            container.innerHTML = gameState.player.deck.map((card, index) => `
+                <div class="deck-card" onclick="playCard(${JSON.stringify(card).replace(/"/g, '&quot;')})">
+                    <h4>${card.name}</h4>
+                    <span class="elixir-cost">${card.cost}</span>
+                    <p style="margin-top: 5px; font-size: 0.8em;">Daño: ${card.damage || 0}</p>
+                </div>
+            `).join('');
+        }
+
+        function updateDeckDisplay() {
+            const container = document.getElementById('deckDisplay');
+            container.innerHTML = gameState.player.deck.slice(0, 4).map(card => `
+                <div class="card rarity-${card.rarity}" style="margin-bottom: 10px;">
+                    <h3 style="font-size: 0.85em;">${card.name}</h3>
+                    <p style="font-size: 0.75em;">Nivel: ${card.level}</p>
+                </div>
+            `).join('');
+        }
+
+        function updatePlayerCardsDisplay() {
+            const container = document.getElementById('playerCardsDisplay');
+            if (gameState.player.cards.length === 0) {
+                document.getElementById('noCardsMessage').style.display = 'block';
+                container.innerHTML = '';
+                return;
+            }
+            document.getElementById('noCardsMessage').style.display = 'none';
+            container.innerHTML = gameState.player.cards.map(card => `
+                <div class="card rarity-${card.rarity}">
+                    <h3 style="font-size: 0.9em;">${card.name}</h3>
+                    <p style="font-size: 0.8em;">Nivel: ${card.level}</p>
+                    <p style="font-size: 0.75em;">⚡ ${card.cost}</p>
+                </div>
+            `).join('');
+        }
+
+        function displayAllCards() {
+            displayCardType('aerialCardsDisplay', CARDS.aerial);
+            displayCardType('terrestrialCardsDisplay', CARDS.terrestrial);
+            displayCardType('spellCardsDisplay', CARDS.spell);
+        }
+
+        function displayCardType(elementId, cards) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = cards.map(card => `
+                <div class="card rarity-${card.rarity}">
+                    <h3 style="font-size: 0.9em;">${card.name}</h3>
+                    <div class="card-info">
+                        <p>💥 ${card.damage || '-'}</p>
+                        <p>⚡ ${card.cost}</p>
+                        <p style="font-size: 0.7em; margin-top: 5px; opacity: 0.8;">Rarity: ${card.rarity}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ===== TIENDA =====
+        function updateShop() {
+            const cardPacks = [
+                { name: '📦 Paquete Común', price: 50, currency: 'gold', icon: '🎴' },
+                { name: '📦 Paquete Raro', price: 150, currency: 'gold', icon: '🎴' },
+                { name: '📦 Paquete Épico', price: 500, currency: 'gems', icon: '✨' },
+                { name: '📦 Paquete Legendario', price: 1500, currency: 'gems', icon: '👑' }
+            ];
+
+            const resources = [
+                { name: '💎 100 Gemas', price: 5, currency: 'real', icon: '💎' },
+                { name: '🪙 500 Oro', price: 2, currency: 'real', icon: '🪙' }
+            ];
+
+            const evolution = [
+                { name: '📦 Fragmentos x10', price: 100, currency: 'gold', icon: '📦' },
+                { name: '⚡ Evoluciones Rápidas', price: 300, currency: 'gems', icon: '⚡' }
+            ];
+
+            document.getElementById('cardPacksShop').innerHTML = cardPacks.map(item => `
+                <div class="shop-item" onclick="buyItem('${item.name}')">
+                    <div style="font-size: 1.5em;">${item.icon}</div>
+                    <strong style="font-size: 0.85em;">${item.name}</strong>
+                    <div class="price">${item.price} ${item.currency === 'gold' ? '🪙' : '💎'}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('resourcesShop').innerHTML = resources.map(item => `
+                <div class="shop-item" onclick="buyItem('${item.name}')">
+                    <div style="font-size: 1.5em;">${item.icon}</div>
+                    <strong style="font-size: 0.85em;">${item.name}</strong>
+                    <div class="price">Simulado</div>
+                </div>
+            `).join('');
+
+            document.getElementById('evolutionShop').innerHTML = evolution.map(item => `
+                <div class="shop-item" onclick="buyItem('${item.name}')">
+                    <div style="font-size: 1.5em;">${item.icon}</div>
+                    <strong style="font-size: 0.85em;">${item.name}</strong>
+                    <div class="price">${item.price} ${item.currency === 'gold' ? '🪙' : '💎'}</div>
+                </div>
+            `).join('');
+
+            updateQuickShop();
+        }
+
+        function updateQuickShop() {
+            const quickItems = [
+                { name: '🎴 +1 Carta', price: 50, currency: 'gold', cards: 1 },
+                { name: '⚡ Evolu +1', price: 30, currency: 'gold', evolution: 1 }
+            ];
+
+            document.getElementById('quickShop').innerHTML = quickItems.map(item => `
+                <div class="shop-item" onclick="buyQuickItem('${item.name}')">
+                    <strong style="font-size: 0.8em;">${item.name}</strong>
+                    <div class="price">${item.price} ${item.currency === 'gold' ? '🪙' : '💎'}</div>
+                </div>
+            `).join('');
+        }
+
+        function buyItem(itemName) {
+            alert(`${itemName} comprado!\n\n🎉 Gracias por usar la tienda`);
+        }
+
+        function buyQuickItem(itemName) {
+            if (itemName.includes('Carta')) {
+                const randomCard = Object.values(CARDS).flat()[Math.floor(Math.random() * 12)];
+                gameState.player.cards.push({ ...randomCard, level: 1 });
+                alert(`¡Obtuviste: ${randomCard.name}!`);
+                updateUI();
+            }
+        }
+
+        function addTestGems() {
+            gameState.player.gems += 200;
+            updateUI();
+            alert('✅ +200 Gemas añadidas');
+        }
+
+        function addTestGold() {
+            gameState.player.gold += 500;
+            updateUI();
+            alert('✅ +500 Oro añadido');
+        }
+
+        // ===== SISTEMA DE LOG =====
+        function addBattleLog(message, type = 'info') {
+            const logElement = document.getElementById('battleLog');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = message;
+            logElement.appendChild(entry);
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function clearBattleLog() {
+            document.getElementById('battleLog').innerHTML = '';
+        }
+
+        // ===== NAVEGACIÓN DE TABS =====
+        function switchTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-btn');
+
+            tabs.forEach(tab => tab.classList.remove('active'));
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            if (tabName === 'battle') {
+                document.getElementById('battleTab').classList.add('active');
+                buttons[0].classList.add('active');
+            } else if (tabName === 'cards') {
+                document.getElementById('cardsTab').classList.add('active');
+                buttons[1].classList.add('active');
+                displayAllCards();
+            } else if (tabName === 'inventory') {
+                document.getElementById('inventoryTab').classList.add('active');
+                buttons[2].classList.add('active');
+                updatePlayerCardsDisplay();
+            }
+        }
+
+        // ===== INICIALIZACIÓN =====
+        window.addEventListener('load', () => {
+            updateBattleUI();
+        });
+    </script>
+</body>
+</html>
